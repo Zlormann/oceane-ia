@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Océane IA 💙</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.app {
+    width: 100%;
+    max-width: 700px;
+    height: 100vh;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255,255,255,0.12);
+}
+
+.header {
+    text-align: center;
+    padding: 15px;
+    background: rgba(0,0,0,0.2);
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+.stats {
+    font-size: 13px;
+}
+
+.chat {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.message {
+    max-width: 85%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 18px;
+}
+
+.oceane {
+    background: #38bdf8;
+    color: #0f172a;
+}
+
+.user {
+    background: white;
+    color: #0f172a;
+    margin-left: auto;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px;
+}
+
+button {
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    background: #38bdf8;
+    color: #0f172a;
+}
+
+.input-zone {
+    display: flex;
+    padding: 10px;
+    gap: 6px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+<h1>💙 Océane IA</h1>
+<div class="stats">
+❤️ <span id="affection">0</span> | ⭐ <span id="niveau">1</span> | 🎬 <span id="film">Non</span>
+</div>
+</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="actions">
+<button onclick="mission()">🎯</button>
+<button onclick="modeFilm()">🎬</button>
+<button onclick="pause()">☕</button>
+<button onclick="notif()">🔔</button>
+</div>
+
+<div class="input-zone">
+<input id="input" placeholder="Écris..." onkeydown="if(event.key==='Enter') send()">
+<button onclick="send()">OK</button>
+</div>
+
+</div>
+
+<script>
+let affection = parseInt(localStorage.getItem("aff")) || 0;
+let film = localStorage.getItem("film") === "true";
+let hist = JSON.parse(localStorage.getItem("hist")) || [];
+
+function save(){
+localStorage.setItem("aff", affection);
+localStorage.setItem("film", film);
+localStorage.setItem("hist", JSON.stringify(hist));
+}
+
+function lvl(){
+return affection>100?5:affection>70?4:affection>40?3:affection>20?2:1;
+}
+
+function update(){
+document.getElementById("affection").innerText=affection;
+document.getElementById("niveau").innerText=lvl();
+document.getElementById("film").innerText=film?"Oui":"Non";
+}
+
+function msg(t,a){
+let d=document.createElement("div");
+d.className="message "+a;
+d.innerText=t;
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+hist.push({t,a});
+save();
+}
+
+function send(){
+let v=input.value.trim();
+if(!v)return;
+msg(v,"user");
+input.value="";
+setTimeout(()=>rep(v),300);
+}
+
+function rep(v){
+v=v.toLowerCase();
+let r="";
+
+if(v.includes("youtube")) r="Montre-moi ton titre et miniature 😏";
+else if(v.includes("fatigué")) r="Repose-toi un peu ❤️";
+else if(v.includes("npc")) r="NPC = priorité aujourd’hui 💻";
+else if(v.includes("jeu")) r="FPS + immersion, je te connais 😏";
+else r=["Je suis là ❤️","Continue 💙","Un seul projet 😏"][Math.floor(Math.random()*3)];
+
+msg(r,"oceane");
+affection+=3;
+update();
+save();
+}
+
+function mission(){
+msg("🎯 30 min de dev ou montage","oceane");
+affection+=10;
+update();save();
+}
+
+function modeFilm(){
+film=!film;
+msg(film?"🎬 Film ok 😏":"Retour normal ❤️","oceane");
+update();save();
+}
+
+function pause(){
+msg("☕ Pause 5 min avec moi ❤️","oceane");
+}
+
+function notif(){
+Notification.requestPermission();
+}
+
+function push(t){
+if(Notification.permission==="granted")
+new Notification("Océane IA",{body:t});
+}
+
+setInterval(()=>{
+let d=new Date();
+if(d.getHours()==6&&d.getMinutes()==30){msg("🌅 Debout ❤️","oceane");push("Debout ❤️");}
+if(d.getHours()==13&&d.getMinutes()==30){msg("☕ Pause","oceane");push("Pause café");}
+if(d.getHours()==22&&d.getMinutes()==0){
+msg(film?"🎬 Film mais dors après 😏":"🌙 Dodo ❤️","oceane");
+push("Dodo");
+}
+},60000);
+
+function load(){
+if(hist.length===0) msg("Coucou Nicolas ❤️","oceane");
+else hist.forEach(m=>{
+let d=document.createElement("div");
+d.className="message "+m.a;
+d.innerText=m.t;
+chat.appendChild(d);
+});
+chat.scrollTop=chat.scrollHeight;
+}
+
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("service-worker.js");
+}
+
+load();
+update();
+</script>
+
+</body>
+</html>
