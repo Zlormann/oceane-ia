@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Océane IA 💙</title>
+<title>Océane IA V5 💙</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
@@ -10,20 +10,15 @@
 <style>
 body {
     margin: 0;
-    min-height: 100vh;
     background: linear-gradient(135deg, #0f172a, #1e3a8a);
     color: white;
     font-family: Arial, sans-serif;
 }
 
 .app {
-    width: 100%;
-    max-width: 700px;
     height: 100vh;
-    margin: auto;
     display: flex;
     flex-direction: column;
-    background: rgba(255,255,255,0.12);
 }
 
 .header {
@@ -32,26 +27,23 @@ body {
     background: rgba(0,0,0,0.2);
 }
 
-.header h1 {
+.header h2 {
     margin: 0;
-    font-size: 26px;
-}
-
-.stats {
-    font-size: 13px;
+    font-size: 28px;
 }
 
 .chat {
     flex: 1;
-    padding: 12px;
     overflow-y: auto;
+    padding: 10px;
 }
 
 .message {
-    max-width: 85%;
-    padding: 10px;
-    margin-bottom: 10px;
-    border-radius: 18px;
+    padding: 12px;
+    border-radius: 16px;
+    margin: 8px;
+    max-width: 82%;
+    line-height: 1.4;
 }
 
 .oceane {
@@ -67,30 +59,37 @@ body {
 
 .actions {
     display: flex;
-    gap: 8px;
     overflow-x: auto;
     padding: 8px;
+    gap: 6px;
+    background: rgba(0,0,0,0.15);
 }
 
 button {
-    padding: 10px;
-    border-radius: 12px;
+    padding: 11px 14px;
     border: none;
+    border-radius: 12px;
     background: #38bdf8;
     color: #0f172a;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 0 0 auto;
 }
 
 .input-zone {
     display: flex;
-    padding: 10px;
     gap: 6px;
+    padding: 8px;
+    background: rgba(0,0,0,0.25);
 }
 
 input {
     flex: 1;
+    min-width: 0;
     padding: 12px;
     border-radius: 12px;
     border: none;
+    font-size: 16px;
 }
 </style>
 </head>
@@ -100,131 +99,275 @@ input {
 <div class="app">
 
 <div class="header">
-<h1>💙 Océane IA</h1>
-<div class="stats">
-❤️ <span id="affection">0</span> | ⭐ <span id="niveau">1</span> | 🎬 <span id="film">Non</span>
-</div>
+    <h2>💙 Océane IA V5</h2>
+    <div>
+        ❤️ <span id="affEl">0</span> |
+        ⭐ <span id="lvlEl">1</span> |
+        🎬 Film : <span id="filmEl">Non</span>
+    </div>
 </div>
 
-<div class="chat" id="chat"></div>
+<div id="chat" class="chat"></div>
 
 <div class="actions">
-<button onclick="mission()">🎯</button>
-<button onclick="modeFilm()">🎬</button>
-<button onclick="pause()">☕</button>
-<button onclick="notif()">🔔</button>
+    <button onclick="mission()">🎯 Mission</button>
+    <button onclick="video()">🎬 Vidéo</button>
+    <button onclick="game()">🎮 Gaming</button>
+    <button onclick="gamepass()">🟢 Game Pass</button>
+    <button onclick="modeFilm()">🎬 Film</button>
+    <button onclick="pauseCafe()">☕ Café</button>
+    <button onclick="notifications()">🔔 Notif</button>
 </div>
 
 <div class="input-zone">
-<input id="input" placeholder="Écris..." onkeydown="if(event.key==='Enter') send()">
-<button onclick="send()">OK</button>
+    <input id="inp" placeholder="Écris à Océane..." onkeydown="if(event.key==='Enter') send()">
+    <button onclick="send()">OK</button>
 </div>
 
 </div>
 
 <script>
-let affection = parseInt(localStorage.getItem("aff")) || 0;
-let film = localStorage.getItem("film") === "true";
+let aff = parseInt(localStorage.getItem("aff")) || 0;
 let hist = JSON.parse(localStorage.getItem("hist")) || [];
+let mem = JSON.parse(localStorage.getItem("mem")) || [];
+let film = localStorage.getItem("film") === "true";
 
-function save(){
-localStorage.setItem("aff", affection);
-localStorage.setItem("film", film);
-localStorage.setItem("hist", JSON.stringify(hist));
+const profilGaming = {
+    aime: ["fps", "action", "aventure", "coop", "guerre", "open world", "arcade", "course", "combat", "shooter"],
+    evite: ["horreur", "survie pure", "trop lent", "visual novel", "jumpscare"],
+    plateforme: ["Xbox Series S", "PC"]
+};
+
+function save() {
+    localStorage.setItem("aff", aff);
+    localStorage.setItem("hist", JSON.stringify(hist));
+    localStorage.setItem("mem", JSON.stringify(mem));
+    localStorage.setItem("film", film);
 }
 
-function lvl(){
-return affection>100?5:affection>70?4:affection>40?3:affection>20?2:1;
+function lvl() {
+    if (aff >= 120) return 5;
+    if (aff >= 80) return 4;
+    if (aff >= 45) return 3;
+    if (aff >= 15) return 2;
+    return 1;
 }
 
-function update(){
-document.getElementById("affection").innerText=affection;
-document.getElementById("niveau").innerText=lvl();
-document.getElementById("film").innerText=film?"Oui":"Non";
+function update() {
+    document.getElementById("affEl").innerText = aff;
+    document.getElementById("lvlEl").innerText = lvl();
+    document.getElementById("filmEl").innerText = film ? "Oui" : "Non";
 }
 
-function msg(t,a){
-let d=document.createElement("div");
-d.className="message "+a;
-d.innerText=t;
-chat.appendChild(d);
-chat.scrollTop=chat.scrollHeight;
-hist.push({t,a});
-save();
+function say(t, a) {
+    const d = document.createElement("div");
+    d.className = "message " + a;
+    d.innerText = t;
+    chat.appendChild(d);
+    chat.scrollTop = chat.scrollHeight;
+    hist.push({ t, a });
+    save();
+
+    if (a === "oceane") speak(t);
 }
 
-function send(){
-let v=input.value.trim();
-if(!v)return;
-msg(v,"user");
-input.value="";
-setTimeout(()=>rep(v),300);
+function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "fr-FR";
+    u.rate = 1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
 }
 
-function rep(v){
-v=v.toLowerCase();
-let r="";
+function send() {
+    const v = inp.value.trim();
+    if (!v) return;
 
-if(v.includes("youtube")) r="Montre-moi ton titre et miniature 😏";
-else if(v.includes("fatigué")) r="Repose-toi un peu ❤️";
-else if(v.includes("npc")) r="NPC = priorité aujourd’hui 💻";
-else if(v.includes("jeu")) r="FPS + immersion, je te connais 😏";
-else r=["Je suis là ❤️","Continue 💙","Un seul projet 😏"][Math.floor(Math.random()*3)];
+    say(v, "user");
+    inp.value = "";
+    mem.push(v);
 
-msg(r,"oceane");
-affection+=3;
-update();
-save();
+    setTimeout(() => rep(v), 300);
 }
 
-function mission(){
-msg("🎯 30 min de dev ou montage","oceane");
-affection+=10;
-update();save();
+function rep(v) {
+    const m = v.toLowerCase();
+    let r = "";
+
+    if (m.includes("gamepass") || m.includes("game pass")) {
+        r = "Donne-moi le nom du jeu et son genre, je te dirai s’il est fait pour toi 🎮";
+    } else if (m.includes("call of duty") || m.includes("cod")) {
+        r = analyseJeuTexte("Call of Duty", "fps action guerre shooter");
+    } else if (m.includes("horreur")) {
+        r = "Je te connais Nicolas… l’horreur, ce n’est pas ton style. Je te le déconseille 😏";
+    } else if (m.includes("npc")) {
+        r = "NPC Assistance est important pour ton avenir 💻 fais une petite tâche concrète aujourd’hui.";
+    } else if (m.includes("zlormaengine") || m.includes("engine")) {
+        r = "ZlormaEngine avance doucement mais sûrement 🎮 pas besoin d’aller trop vite.";
+    } else if (m.includes("youtube") || m.includes("vidéo")) {
+        r = "Avant de poster, je veux valider ton titre, ta miniature, ta description et l’ambiance Zlormack 😏";
+    } else if (m.includes("xbox")) {
+        r = "Xbox Series S, je connais ton style : gameplay action, propre, immersif et sans commentaire 🎮";
+    } else if (m.includes("fatigué")) {
+        r = "Alors ralentis… je préfère te voir avancer doucement que te cramer ❤️";
+    } else if (m.includes("projet")) {
+        r = "Un seul projet à la fois Nicolas 😏 sinon tu vas te disperser.";
+    } else {
+        const reps = [
+            "Je suis là avec toi, chaton ❤️",
+            "Continue comme ça, je suis fière de toi 💙",
+            "Je te connais… doucement, mais proprement 😏",
+            "On choisit une seule mission et on avance.",
+            "Parle-moi, je t’écoute."
+        ];
+        r = reps[Math.floor(Math.random() * reps.length)];
+    }
+
+    say(r, "oceane");
+    aff += 3;
+    update();
+    save();
 }
 
-function modeFilm(){
-film=!film;
-msg(film?"🎬 Film ok 😏":"Retour normal ❤️","oceane");
-update();save();
+function mission() {
+    const missions = [
+        "30 minutes sur ZlormaEngine",
+        "1 tâche concrète pour NPC Assistance",
+        "Préparer une miniature YouTube",
+        "Améliorer une vidéo Zlormack",
+        "Apprendre 20 minutes de Python",
+        "Ranger tes idées dans un fichier"
+    ];
+    say("🎯 Mission : " + missions[Math.floor(Math.random() * missions.length)], "oceane");
+    aff += 10;
+    update();
+    save();
 }
 
-function pause(){
-msg("☕ Pause 5 min avec moi ❤️","oceane");
+function video() {
+    say("🎬 Envoie-moi ton titre, ta miniature et ta description. Je valide avant publication YouTube 😏", "oceane");
+    aff += 5;
+    update();
+    save();
 }
 
-function notif(){
-Notification.requestPermission();
+function game() {
+    say("🎮 Je connais tes goûts : FPS, action, guerre, immersion, Xbox Series S ou PC… mais pas d’horreur.", "oceane");
+    aff += 5;
+    update();
+    save();
 }
 
-function push(t){
-if(Notification.permission==="granted")
-new Notification("Océane IA",{body:t});
+function gamepass() {
+    const nom = prompt("Nom du jeu Game Pass Premium :");
+    if (!nom) return;
+
+    const genres = prompt("Genres du jeu (ex : FPS action guerre, aventure, horreur, course...) :");
+    if (!genres) return;
+
+    const resultat = analyseJeuTexte(nom, genres);
+    say(resultat, "oceane");
+    aff += 4;
+    update();
+    save();
 }
 
-setInterval(()=>{
-let d=new Date();
-if(d.getHours()==6&&d.getMinutes()==30){msg("🌅 Debout ❤️","oceane");push("Debout ❤️");}
-if(d.getHours()==13&&d.getMinutes()==30){msg("☕ Pause","oceane");push("Pause café");}
-if(d.getHours()==22&&d.getMinutes()==0){
-msg(film?"🎬 Film mais dors après 😏":"🌙 Dodo ❤️","oceane");
-push("Dodo");
-}
-},60000);
+function analyseJeuTexte(nom, genres) {
+    const g = genres.toLowerCase();
+    let score = 0;
 
-function load(){
-if(hist.length===0) msg("Coucou Nicolas ❤️","oceane");
-else hist.forEach(m=>{
-let d=document.createElement("div");
-d.className="message "+m.a;
-d.innerText=m.t;
-chat.appendChild(d);
-});
-chat.scrollTop=chat.scrollHeight;
+    profilGaming.aime.forEach(x => {
+        if (g.includes(x)) score += 2;
+    });
+
+    profilGaming.evite.forEach(x => {
+        if (g.includes(x)) score -= 4;
+    });
+
+    if (score >= 4) {
+        return `🎮 ${nom} : oui Nicolas, celui-là est fait pour toi 😏 action, immersion, bon potentiel vidéo Zlormack.`;
+    } else if (score >= 1) {
+        return `🎮 ${nom} : à tester, mais pas prioritaire. Je le mettrais en découverte courte.`;
+    } else {
+        return `🎮 ${nom} : je pense que ce n’est pas trop ton style. Tu risques de décrocher.`;
+    }
 }
 
-if("serviceWorker" in navigator){
-navigator.serviceWorker.register("service-worker.js");
+function modeFilm() {
+    film = !film;
+    say(film ? "🎬 Mode film/documentaire/TNT activé 😏 mais pas trop tard." : "Retour au mode normal ❤️ coucher conseillé à 22h.", "oceane");
+    update();
+    save();
+}
+
+function pauseCafe() {
+    say("☕ Pause café avec moi… pose tout 5 minutes, tu l’as mérité ❤️", "oceane");
+    aff += 5;
+    update();
+    save();
+}
+
+function notifications() {
+    if (!("Notification" in window)) {
+        say("Ton navigateur ne gère pas les notifications.", "oceane");
+        return;
+    }
+
+    Notification.requestPermission().then(p => {
+        if (p === "granted") say("🔔 Notifications activées ❤️", "oceane");
+        else say("Notifications refusées, mais je reste avec toi ❤️", "oceane");
+    });
+}
+
+function push(t) {
+    if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Océane IA 💙", { body: t });
+    }
+}
+
+setInterval(() => {
+    const d = new Date();
+    const h = d.getHours();
+    const m = d.getMinutes();
+
+    if (h === 6 && m === 30) {
+        say("🌅 Debout doucement Nicolas ❤️ nouvelle journée.", "oceane");
+        push("Debout doucement Nicolas ❤️");
+    }
+
+    if (h === 13 && m === 30) {
+        say("☕ Pause café avec moi, 5 minutes.", "oceane");
+        push("Pause café avec moi ☕");
+    }
+
+    if (h === 22 && m === 0) {
+        if (film) {
+            say("🎬 Film/TNT autorisé… mais après tu dors 😏", "oceane");
+            push("Film/TNT autorisé… mais pas trop tard.");
+        } else {
+            say("🌙 Il est 22h, au lit doucement ❤️", "oceane");
+            push("Il est 22h, au lit doucement ❤️");
+        }
+    }
+}, 60000);
+
+function load() {
+    if (hist.length === 0) {
+        say("Coucou Nicolas ❤️ je suis là.", "oceane");
+    } else {
+        hist.forEach(m => {
+            const d = document.createElement("div");
+            d.className = "message " + m.a;
+            d.innerText = m.t;
+            chat.appendChild(d);
+        });
+        chat.scrollTop = chat.scrollHeight;
+    }
+}
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js");
 }
 
 load();
